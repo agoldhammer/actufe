@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { base } from '$app/paths';
+	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
 	// The page is prerendered, so it paints before the handlers below are
 	// attached; the marker lets tests (and anything else) wait for hydration.
@@ -26,7 +26,7 @@
 		if (value === 'shazam') {
 			localStorage.setItem('auth', 'ok');
 			// console.log('bingo');
-			goto(`${base}/`);
+			goto(resolve('/'));
 		}
 	}
 </script>

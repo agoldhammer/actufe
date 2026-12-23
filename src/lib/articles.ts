@@ -13,7 +13,7 @@
 // load() now hands the unresolved promise to the page, which renders it with
 // {#await}, so the first paint never waits on the network.
 
-import { base } from '$app/paths';
+import { resolve } from '$app/paths';
 import { Counter } from '$lib/counter';
 import type { Appdata, Article, Timespan } from '$lib/types';
 import {
@@ -51,7 +51,7 @@ interface ArticlesResponse {
 export function articlesUri(q: ArticlesQuery): string {
 	const params = new URLSearchParams({ timeframe: q.timeframe, timewindow: q.time_window });
 	if (q.text_query) params.set('txtquery', q.text_query);
-	return `${base}/api/articles?${params}`;
+	return resolve(`api/articles?${params}`);
 }
 
 // The deadline has to cover reading the body, not just arriving at the headers.

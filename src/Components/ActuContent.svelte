@@ -4,8 +4,8 @@
 	import { sanitizeSummary } from '$lib/sanitize';
 	import { tick, onMount } from 'svelte';
 	import { goto } from '$app/navigation';
-	import { base } from '$app/paths';
-	import { page } from '$app/stores';
+	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	export let articles: Article[];
 	export let pubnames: string[];
 	export let collapse_summary: boolean;
@@ -32,10 +32,10 @@
 	const resetFilters = () => {
 		selected_cats_store.set([]);
 		selected_pubs_store.set(pubnames);
-		const params = new URLSearchParams($page.url.search);
+		const params = new URLSearchParams(page.url.search);
 		if (params.has('txtquery')) {
 			params.delete('txtquery');
-			goto(`${base}/?${params}`);
+			goto(`${resolve('/')}?${params}`);
 		}
 	};
 

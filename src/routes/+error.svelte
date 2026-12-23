@@ -9,10 +9,10 @@
 	arrived without its modules) are the ones a fresh document actually fixes.
 -->
 <script lang="ts">
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import ActuStatus from '../Components/ActuStatus.svelte';
 
-	$: message = $page.error?.message ?? `Error ${$page.status}`;
+	const message = $derived(page.error?.message ?? `Error ${page.status}`);
 </script>
 
 <svelte:head>

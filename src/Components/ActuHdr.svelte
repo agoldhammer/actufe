@@ -1,13 +1,15 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { base } from '$app/paths';
-	import { page } from '$app/stores';
+	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import { time_window_store } from '$lib/actustores';
 	export let timeframe: string;
 	export let collapse_summary: boolean;
 	export let show_filters: boolean;
 	$: flag = timeframe === '0' ? true : false;
-	$: activeQuery = $page.url.searchParams.get('txtquery');
+	// Read in the template, not in a `$:` statement: legacy reactive statements
+	// don't re-run when the `$app/state` page changes, template expressions do.
+	const activeQuery = () => page.url.searchParams.get('txtquery');
 
 	let textQueryVisible = false;
 
@@ -25,7 +27,7 @@
 		}
 	};
 	const gotoQuery = (params: Record<string, string>) => {
-		goto(`${base}/?${new URLSearchParams(params)}`);
+		goto(`${resolve('/')}?${new URLSearchParams(params)}`);
 	};
 	const handleTimeBtnClick = (event: Event) => {
 		const tw = $time_window_store;
@@ -97,7 +99,7 @@
 			id="txtqry"
 			cols="30"
 			rows="2"
-			value={activeQuery ?? ''}></textarea>
+			value={activeQuery() ?? ''}></textarea>
 		<button type="button" class="textqrysubmit" on:click|preventDefault={textQuerySubmit}
 			>Submit</button
 		>
@@ -150,14 +152,14 @@
 			use:tooltip={{ content: txtQryTip, theme: 'material', animation: 'fade' }}
 			on:click|preventDefault={handleTextReqBtnClick}>Query</button
 		>
-		{#if activeQuery}
+		{#if activeQuery()}
 			<button
 				type="button"
 				class="query-chip"
 				use:tooltip={{ content: 'Clear this search', theme: 'material', animation: 'fade' }}
 				on:click|preventDefault={clearQuery}
 			>
-				search: {activeQuery} <span aria-hidden="true">&#10005;</span>
+				search: {activeQuery()} <span aria-hidden="true">&#10005;</span>
 			</button>
 		{/if}
 		<!-- summaries toggle, with the mobile-only filters toggle stacked beneath it -->
@@ -178,7 +180,7 @@
 			>
 		</div>
 		<!-- help button -->
-		<button class="help" type="button" on:click|preventDefault={() => goto(`${base}/about`)}
+		<button class="help" type="button" on:click|preventDefault={() => goto(resolve('/about'))}
 			>Help</button
 		>
 	{/if}
