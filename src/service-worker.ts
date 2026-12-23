@@ -36,7 +36,9 @@
 	for, and a new build gets a new cache rather than a mixture of two.
 */
 
-import { base, build, files, prerendered, version } from '$service-worker';
+import { version } from '$app/env';
+import { assets, immutable, prerendered } from '$app/manifest';
+import { resolve } from '$app/paths';
 
 // The project's other TypeScript is checked against the DOM lib, where `self`
 // is a Window. SvelteKit excludes this file from tsconfig for that reason.
@@ -48,23 +50,27 @@ const CACHE = `nooze-${version}`;
 
 // The SPA shell. nginx serves it for `/` with a 200 and as the body of every
 // deep-link 404; here it plays both parts.
-const SHELL = `${base}/`;
+const SHELL = resolve('/');
+
+// $app/manifest lists paths relative to the base path; the cache works in
+// absolute pathnames, as the fetch handler below compares against url.pathname.
+const abs = ({ path }: { path: string }) => `${SHELL}${path}`;
 
 // The news itself. Never cached and never intercepted: it is the one request on
 // the page whose whole purpose is to differ between two launches five minutes
 // apart, and it is the request nginx rate-limits, so a cached copy would also
 // hide a 429 from the app's own error panel.
-const API = `${base}/api/articles`;
+const API = `${SHELL}api/articles`;
 
 // What a launch needs before it can paint: the document it starts from, the
 // prerendered pages (/login is the entry point for anyone without the auth
 // flag), and the module graph. Precached as a unit — a precache missing one
 // chunk is worse than none, because it would serve a shell that cannot boot.
-const CRITICAL = [SHELL, ...prerendered, ...build];
+const CRITICAL = [SHELL, ...prerendered.map(abs), ...immutable.map(abs)];
 
 // Icons, the manifest, robots.txt. None of it is on the path to a rendered
 // page, and android-chrome-512x512.png alone is 473 KB.
-const OPTIONAL = files;
+const OPTIONAL = assets.map(abs);
 
 const PRECACHED = new Set([...CRITICAL, ...OPTIONAL]);
 
